@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Video Creation System</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --primary: #2563eb;
+      --dark: #0f172a;
+      --gray: #64748b;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 40px 20px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    h1, h2 { margin-bottom: 10px; }
+    p { color: var(--gray); }
+    .card { background: #f8fafc; border-radius: 16px; padding: 24px; margin-top: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); animation: slideUp 0.6s ease; }
+    input, textarea, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 15px; }
+    textarea { min-height: 100px; }
+    button { background: var(--primary); color: white; border: none; font-weight: 600; cursor: pointer; transition: transform 0.15s ease, opacity 0.15s ease; }
+    button:hover { transform: translateY(-1px); opacity: 0.95; }
+    .hidden { display: none; }
+    .step { margin-top: 30px; }
+    .step span { color: var(--primary); font-weight: 700; }
+    .link { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .admin { border: 2px dashed var(--primary); }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🎬 AI Video Creation System</h1>
+  <p>Create AI videos step-by-step using the exact system.</p>
+
+  <!-- ACCESS -->
+  <div id="access" class="card">
+    <h2>🔐 Enter Access Code</h2>
+    <input id="codeInput" placeholder="Your personal code" />
+    <button onclick="checkCode()">Unlock App</button>
+    <p id="accessMsg"></p>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="hidden">
+
+    <div class="card step">
+      <h2><span>Step 1</span> — Script & AI Image Prompts</h2>
+      <textarea id="prompt" placeholder="Enter your video topic here, e.g., 'A story about a phone that knows the past'"></textarea>
+      <button onclick="generateScriptAndImages()">Generate Script & 10 Image Prompts</button>
+      <textarea id="scriptOutput" placeholder="Your voice-over script will appear here"></textarea>
+      <textarea id="imagePromptsOutput" placeholder="10 AI image prompts will appear here, ready to paste"></textarea>
+    </div>
+
+    <div class="card step">
+      <h2><span>Step 2</span> — AI Voice</h2>
+      <p>Copy the script and paste it into ElevenLabs.</p>
+      <a class="link" href="https://elevenlabs.io" target="_blank">Go to ElevenLabs →</a>
+    </div>
+
+    <div class="card step">
+      <h2><span>Step 3</span> — AI Images</h2>
+      <p>Copy the 10 image prompts into Leonardo AI (vertical 9:16).</p>
+      <a class="link" href="https://leonardo.ai" target="_blank">Go to Leonardo AI →</a>
+    </div>
+
+    <div class="card step">
+      <h2><span>Step 4</span> — Subtitles</h2>
+      <p>Upload your video to FrameNet AI for automatic subtitles.</p>
+      <a class="link" href="https://www.framenet.ai" target="_blank">Go to FrameNet AI →</a>
+    </div>
+
+    <div class="card step">
+      <h2><span>Step 5</span> — Upload Checklist</h2>
+      <ul>
+        <li>Strong hook in first 3 seconds</li>
+        <li>9:16 format</li>
+        <li>Short title + hashtags</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="admin" class="card admin">
+    <h2>🛠️ Admin Panel</h2>
+    <input id="adminPass" placeholder="Admin password" />
+    <button onclick="unlockAdmin()">Unlock Admin</button>
+
+    <div id="adminPanel" class="hidden">
+      <button onclick="generateCode()">Generate New Code</button>
+      <p><strong>New Code:</strong> <span id="newCode"></span></p>
+      <p>Each code works only once.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ADMIN_PASSWORD = "admin123";
+  let validCodes = [];
+
+  function unlockAdmin() {
+    const pass = document.getElementById('adminPass').value;
+    if (pass === ADMIN_PASSWORD) {
+      document.getElementById('adminPanel').classList.remove('hidden');
+    }
+  }
+
+  function generateCode() {
+    const code = Math.random().toString(36).substring(2, 10).toUpperCase();
+    validCodes.push(code);
+    document.getElementById('newCode').innerText = code;
+  }
+
+  function checkCode() {
+    const input = document.getElementById('codeInput').value;
+    const index = validCodes.indexOf(input);
+
+    if (index > -1) {
+      validCodes.splice(index, 1);
+      localStorage.setItem('userUnlocked', 'true');
+      document.getElementById('access').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+    } else {
+      if (localStorage.getItem('userUnlocked') === 'true') {
+        document.getElementById('access').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+      } else {
+        document.getElementById('accessMsg').innerText = "Invalid or used code.";
+      }
+    }
+  }
+
+  window.onload = function() {
+    if (localStorage.getItem('userUnlocked') === 'true') {
+      document.getElementById('access').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+    }
+  }
+
+  function generateScriptAndImages() {
+    const topic = document.getElementById('prompt').value;
+    if (!topic) return alert('Please enter a topic');
+
+    // Fully written voice-over script
+    const script = `There was a time when a phone appeared mysteriously in a small town.\nIt had the ability to reveal events from the past.\nPeople who picked it up saw memories they never knew existed.\nSome were amazed, others terrified.\nOne person decided to investigate the phone's origin.\nThey discovered messages from previous owners.\nThe phone led them to hidden secrets and forgotten moments.\nWith each revelation, the tension grew.\nFinally, they uncovered the truth behind the mysterious device.\nAnd in the end, they realized the phone was showing them their own past all along.`;
+
+    // 10 unique AI image prompts for different scenes
+    const imagePrompts = [
+      "Scene 1 (0-6s): A mysterious phone lying on a bed, dimly lit room, cinematic 9:16, dramatic lighting",
+      "Scene 2 (6-12s): The phone starts glowing, floating above the bed, vertical 9:16, cinematic lighting",
+      "Scene 3 (12-18s): Close-up of a person’s hand reaching for the phone, suspenseful mood, vertical 9:16",
+      "Scene 4 (18-24s): Vision of past events projected in holographic light, cinematic 9:16",
+      "Scene 5 (24-30s): Person looking shocked at the messages, dramatic lighting, vertical 9:16",
+      "Scene 6 (30-36s): Street at night with glowing phone, cinematic 9:16, suspenseful mood",
+      "Scene 7 (36-42s): Flashback memories of previous owners, glowing phone, vertical 9:16",
+      "Scene 8 (42-48s): Person uncovering hidden secrets, dramatic light, cinematic 9:16",
+      "Scene 9 (48-54s): Phone showing shocking revelation, close-up, vertical 9:16, cinematic lighting",
+      "Scene 10 (54-60s): Person staring at city skyline at dawn, reflecting on the past, cinematic 9:16"
+    ].join('\n');
+
+    document.getElementById('scriptOutput').value = script;
+    document.getElementById('imagePromptsOutput').value = imagePrompts;
+  }
+</script>
+
+</body>
+</html>
